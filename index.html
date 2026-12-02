@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vulnexis — Automated Web Vulnerability Scanner</title>
+  <meta name="description" content="Vulnexis scans authorized websites for common security weaknesses and delivers clear, actionable reports for developers, students, and small teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/styles.css?v=9.0" />
+</head>
+<body data-view="app">
+
+  <!-- ══════════════════════════════════════════════════════════
+       APP NAV
+  ═══════════════════════════════════════════════════════════ -->
+  <nav class="app-nav" id="appNav" aria-label="Application navigation">
+    <div class="app-nav-brand">
+      <button type="button" class="app-nav-logo-btn" data-goto="dashboard" aria-label="Vulnexis home">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 4L7 9.5V19C7 27.6 12.5 34.8 20 37C27.5 34.8 33 27.6 33 19V9.5L20 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M14.5 20.5L18.2 24.2L26 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="app-nav-brand-name">Vulnexis</span>
+      </button>
+    </div>
+
+    <div class="app-nav-links" id="appNavLinks">
+      <button type="button" class="app-nav-item" data-goto="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button type="button" class="app-nav-item" data-goto="scanner">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Scanner
+      </button>
+      <button type="button" class="app-nav-item" data-goto="vulnerabilities">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Vulnerability
+        <span class="app-nav-badge" id="navVulnCount">0</span>
+      </button>
+      <button type="button" class="app-nav-item" data-goto="reports">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Scan History
+      </button>
+      <button type="button" class="app-nav-item" data-goto="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.62.68 1.05 1.32 1.05H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </div>
+
+    <div class="app-nav-actions">
+      <button type="button" class="app-nav-toggle" id="appNavToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="appNavLinks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="main-wrapper">
+    <main class="content-area">
+
+      <!-- ════════ 2. DASHBOARD ════════ -->
+      <section class="page" id="page-dashboard">
+        <div class="dash-welcome card">
+          <div>
+            <h2 id="welcomeTitle">Welcome to your security workspace</h2>
+            <p id="welcomeText">Check how your websites are holding up, inspect plain-English fixes, and export PDF reports.</p>
+          </div>
+          <form class="welcome-scan" id="dashQuickScanForm">
+            <input type="text" id="dashQuickScanInput" placeholder="https://your-website.com" aria-label="Website URL to scan" />
+            <button type="submit" class="btn btn-primary" id="dashQuickScanBtn">Start Scan</button>
+          </form>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" title="Completed and recorded scans stored in SQLite">
+            <span class="kpi-label">Total scans</span>
+            <span class="kpi-value" id="statTotalScans">0</span>
+            <span class="kpi-sub">Across authorized targets</span>
+          </div>
+          <div class="kpi-card" data-goto="vulnerabilities" role="button" tabindex="0" title="Click to view detailed vulnerability findings">
+            <span class="kpi-label">Vulnerabilities discovered</span>
+            <span class="kpi-value" id="statTotalVulns">0</span>
+            <span class="kpi-sub">Across completed scans</span>
+          </div>
+          <div class="kpi-card kpi-critical" data-goto="vulnerabilities" role="button" tabindex="0" title="Click to inspect high-priority risks">
+            <span class="kpi-label">Critical &amp; High findings</span>
+            <span class="kpi-value" id="statCriticalHigh">0</span>
+            <span class="kpi-sub">Prioritize fixing these first</span>
+          </div>
+          <div class="kpi-card" title="Security score from your most recent completed scan">
+            <span class="kpi-label">Latest score</span>
+            <span class="kpi-value" id="statAvgScore">—</span>
+            <span class="kpi-sub" id="statAvgHint">No completed scan yet</span>
+          </div>
+        </div>
+
+        <div class="dash-cols">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Scan activity</h3>
+                <p class="muted">Security score trend across your recent scans</p>
+              </div>
+            </div>
+            <svg id="activityChartSvg" viewBox="0 0 640 200" class="activity-svg" aria-label="Scan activity chart"></svg>
+            <p class="muted small-print" id="activityEmptyNote" hidden>Run a scan to start plotting your website security trend.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Recent scans</h3>
+                <p class="muted">Click any target to open its results</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="reports">All history</button>
+            </div>
+            <ul class="recent-list" id="recentScansList"></ul>
+          </div>
+        </div>
+
+        <div class="dash-cols">
+          <div class="card" id="currentAssessmentCard">
+            <div class="card-header">
+              <div>
+                <h3>Latest assessment</h3>
+                <p class="muted" id="currentAssessmentTarget">Run a scan or load the demo report</p>
+              </div>
+              <span class="badge badge-demo" id="currentAssessmentBadge" hidden>Demo data</span>
+            </div>
+
+            <div id="dashboardEmptyState" class="empty-state">
+              <div class="empty-art" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              </div>
+              <h3>No scan selected yet</h3>
+              <p>Start a live scan on an authorized website, test the safe Practice Lab, or open the clearly-labeled demo report to explore the dashboard.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn btn-primary" data-goto="scanner">Start Your First Scan</button>
+                <button type="button" class="btn btn-ghost" id="emptySampleBtn">Open Demo Report</button>
+              </div>
+            </div>
+
+            <div id="dashboardContent" class="hidden">
+              <div class="score-band">
+                <div class="score-band-left">
+                  <div class="big-score">
+                    <span id="kpiScore">—</span>
+                    <span class="big-score-den">/ 100</span>
+                    <span class="grade-badge" id="kpiGrade">—</span>
+                  </div>
+                  <p class="kpi-sub" id="kpiAssessment">Run a scan to evaluate posture</p>
+                </div>
+                <div class="sev-mini-grid">
+                  <button type="button" class="sev-mini sev-crit" data-filter-sev="Critical" title="Filter Critical findings"><b id="kpiCritical">0</b><span>Critical</span></button>
+                  <button type="button" class="sev-mini sev-high" data-filter-sev="High" title="Filter High findings"><b id="kpiHigh">0</b><span>High</span></button>
+                  <button type="button" class="sev-mini sev-med" data-filter-sev="Medium" title="Filter Medium findings"><b id="kpiMedium">0</b><span>Medium</span></button>
+                  <button type="button" class="sev-mini sev-low" data-filter-sev="Low" title="Filter Low findings"><b id="kpiLowInfo">0</b><span>Low / Info</span></button>
+                </div>
+              </div>
+
+              <div class="severity-bar-wrap" id="dashSeverityBar" aria-label="Risk distribution bar"></div>
+
+              <div class="meta-line">
+                <span id="dashTargetUrl" class="mono">—</span>
+              </div>
+              <div class="target-meta-grid">
+                <div><span class="meta-label">Scanned (IST)</span><strong id="dashScanDate">—</strong></div>
+                <div><span class="meta-label">HTTP status</span><strong id="dashHttpStatus">—</strong></div>
+                <div><span class="meta-label">TLS encryption</span><strong id="dashSslStatus">—</strong></div>
+                <div><span class="meta-label">Requests</span><strong id="dashPerf">—</strong></div>
+                <div><span class="meta-label">Findings</span><strong><span id="kpiTotal">0</span> <span id="kpiConfidenceSplit" class="muted"></span></strong></div>
+              </div>
+
+              <div class="dash-actions">
+                <button type="button" class="btn btn-primary" id="dashPdfBtn">Download PDF</button>
+                <button type="button" class="btn btn-secondary" id="dashPreviewBtn">Read Simple Report</button>
+                <button type="button" class="btn btn-ghost" id="dashJsonBtn">Export JSON</button>
+                <button type="button" class="btn btn-ghost" data-goto="vulnerabilities">Review Findings &amp; Fixes</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Quick actions</h3>
+                <p class="muted">Common starting points</p>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="quick-action" data-goto="scanner">
+                <span class="qa-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <div><b>New scan</b><span>Assess an authorized URL</span></div>
+              </button>
+              <button type="button" class="quick-action" data-goto="reports">
+                <span class="qa-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+                <div><b>Compare scans</b><span>Track what improved</span></div>
+              </button>
+              <button type="button" class="quick-action" id="qaSampleBtn">
+                <span class="qa-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                <div><b>Demo report</b><span>Realistic sample preview</span></div>
+              </button>
+              <button type="button" class="quick-action" data-goto="docs">
+                <span class="qa-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                <div><b>Documentation</b><span>Guides &amp; run steps</span></div>
+              </button>
+            </div>
+
+            <div class="card-header" style="margin-top:20px">
+              <div>
+                <h3>Recent security reports</h3>
+                <p class="muted">One-click PDF export or view</p>
+              </div>
+            </div>
+            <ul class="recent-list" id="recentReportsList"></ul>
+          </div>
+        </div>
+
+        <div class="dash-cols" style="margin-top:18px">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Security headers</h3>
+                <p class="muted">Browser protections configured vs missing</p>
+              </div>
+            </div>
+            <div id="headerMatrixContainer" class="header-matrix"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>TLS certificate</h3>
+                <p class="muted">Transport encryption metadata</p>
+              </div>
+            </div>
+            <div id="sslInspectorContainer" class="ssl-inspector"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ 3. SCANNER INTERFACE ════════ -->
+      <section class="page" id="page-scanner">
+        <div class="scanner-grid">
+          <div class="card scanner-form-card">
+            <div class="card-header">
+              <div>
+                <h3>Configure target scan</h3>
+                <p class="muted">Enter a website you own or have permission to test</p>
+              </div>
+              <span class="badge badge-info" title="Safety cap enforced by the backend">Max 35 requests · 8s timeout</span>
+            </div>
+
+            <form id="scanForm" class="scan-form" novalidate>
+              <div class="form-group">
+                <label for="targetUrlInput">Target website URL</label>
+                <input
+                  type="text"
+                  id="targetUrlInput"
+                  placeholder="https://example.com"
+                  autocomplete="off"
+                  required
+                />
+                <p class="field-hint">Include <code>https://</code> or pick an authorized preset below.</p>
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" data-url="https://example.com">example.com</button>
+                  <button type="button" class="preset-chip" data-url="https://httpbin.org">httpbin.org</button>
+                  <button type="button" class="preset-chip preset-lab" data-url="http://127.0.0.1:5000/lab/demo" data-lab="true" title="Safe local sandbox page intentionally containing vulnerabilities">Built-in Practice Lab</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Security checks to run</label>
+                <div class="modules-grid">
+                  <label class="module-check" title="Inspect HTTPS usage, TLS version, cipher, and certificate expiration"><input type="checkbox" name="modules" value="ssl" checked /><span>SSL / TLS certificate</span></label>
+                  <label class="module-check" title="Verify CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy"><input type="checkbox" name="modules" value="headers" checked /><span>Security headers</span></label>
+                  <label class="module-check" title="Check HTTP-to-HTTPS redirects and cookie security attributes"><input type="checkbox" name="modules" value="http" checked /><span>HTTP &amp; cookies</span></label>
+                  <label class="module-check" title="Send harmless quote probes to check for SQL error leaks"><input type="checkbox" name="modules" value="sqli" checked /><span>SQL injection <em>safe</em></span></label>
+                  <label class="module-check" title="Test whether a harmless canary reflects unencoded in HTML"><input type="checkbox" name="modules" value="xss" checked /><span>Reflected XSS <em>safe</em></span></label>
+                  <label class="module-check" title="Check status codes for common sensitive files like .env and .git"><input type="checkbox" name="modules" value="exposure" checked /><span>Exposed files</span></label>
+                </div>
+              </div>
+
+              <div class="guardrail-box">
+                <p class="guardrail-title">Authorization &amp; safety</p>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="authConfirmCheckbox" />
+                  <span><strong>I confirm authorization</strong> — I own this website or have explicit permission to run security testing on it.</span>
+                </label>
+                <label class="checkbox-label secondary-toggle">
+                  <input type="checkbox" id="localLabCheckbox" />
+                  <span>Controlled Local Lab Mode — allow localhost / private IPs (required for the Practice Lab; cloud metadata stays blocked).</span>
+                </label>
+              </div>
+
+              <div class="alert alert-error hidden" id="scanErrorBanner" role="alert"></div>
+
+              <div class="scan-launch-row">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="startScanBtn">Start Scan</button>
+                <button type="button" class="btn btn-danger hidden" id="cancelScanBtn">Cancel Scan</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card scanner-progress-card">
+            <div class="card-header">
+              <div>
+                <h3>Live scanning status</h3>
+                <p class="muted" id="currentCheckLabel">Idle — awaiting target URL</p>
+              </div>
+              <span class="badge badge-info" id="scanStateBadge">Idle</span>
+            </div>
+
+            <div class="progress-summary">
+              <div class="progress-meta">
+                <span class="muted">Overall progress</span>
+                <strong id="progressPercentText">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressBarFill" style="width: 0%;"></div>
+              </div>
+              <div class="telemetry-row">
+                <span>Requests sent: <strong id="requestsSentText">0 / 35</strong></span>
+                <span>Elapsed: <strong id="elapsedTimeText">0.0s</strong></span>
+              </div>
+            </div>
+
+            <div class="checklist-container" id="scanChecklist">
+              <div class="check-row pending"><span class="check-dot"></span><span>Target Reachability &amp; Endpoint Discovery</span><span class="check-state">Pending</span></div>
+              <div class="check-row pending"><span class="check-dot"></span><span>SSL/TLS Certificate &amp; Encryption Check</span><span class="check-state">Pending</span></div>
+              <div class="check-row pending"><span class="check-dot"></span><span>HTTP Security Headers Analysis</span><span class="check-state">Pending</span></div>
+              <div class="check-row pending"><span class="check-dot"></span><span>HTTP Configuration &amp; Cookie Security</span><span class="check-state">Pending</span></div>
+              <div class="check-row pending"><span class="check-dot"></span><span>SQL Injection Indicator Scan</span><span class="check-state">Pending</span></div>
+              <div class="check-row pending"><span class="check-dot"></span><span>Reflected XSS Indicator Scan</span><span class="check-state">Pending</span></div>
+              <div class="check-row pending"><span class="check-dot"></span><span>Directory &amp; Sensitive File Exposure</span><span class="check-state">Pending</span></div>
+            </div>
+
+            <div class="console-box">
+              <div class="console-header">Live activity log</div>
+              <div class="console-log" id="scannerConsole">[vulnexis] Engine ready — awaiting authorized target…</div>
+            </div>
+
+            <div class="scan-complete-cta hidden" id="scanCompleteActions">
+              <button type="button" class="btn btn-primary" data-goto="dashboard">View Dashboard</button>
+              <button type="button" class="btn btn-secondary" data-goto="vulnerabilities">Vulnerability Reports</button>
+              <button type="button" class="btn btn-ghost" id="scannerDownloadPdfBtn">Download PDF Report</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ 4A. VULNERABILITY REPORTS ════════ -->
+      <section class="page" id="page-vulnerabilities">
+        <div class="card report-summary-card" id="vulnReportSummary">
+          <div class="report-summary-head">
+            <div>
+              <h2 id="vulnSummaryTitle">Vulnerability Report Summary</h2>
+              <p class="muted" id="vulnSummarySub">Run a scan or open the demo report to inspect plain-English explanations and step-by-step solutions.</p>
+            </div>
+            <div class="report-summary-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="vulnPdfBtn">Download PDF Report</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="vulnPreviewBtn">Print / Simple View</button>
+            </div>
+          </div>
+          <div class="report-summary-grid" id="vulnSummaryGrid">
+            <div class="summary-stat"><span class="meta-label">Website URL</span><strong id="repSumUrl" class="mono">—</strong></div>
+            <div class="summary-stat"><span class="meta-label">Scan Date &amp; Time</span><strong id="repSumDate">—</strong></div>
+            <div class="summary-stat"><span class="meta-label">Overall Security Status</span><strong id="repSumStatus">—</strong></div>
+            <div class="summary-stat"><span class="meta-label">Total Issues Found</span><strong id="repSumTotal">0</strong></div>
+            <div class="summary-stat sev-crit"><span class="meta-label">Critical Issues</span><strong id="repSumCrit">0</strong></div>
+            <div class="summary-stat sev-high"><span class="meta-label">High Issues</span><strong id="repSumHigh">0</strong></div>
+            <div class="summary-stat sev-med"><span class="meta-label">Medium Issues</span><strong id="repSumMed">0</strong></div>
+            <div class="summary-stat sev-low"><span class="meta-label">Low / Info Issues</span><strong id="repSumLow">0</strong></div>
+          </div>
+        </div>
+
+        <div class="card filter-toolbar">
+          <div class="search-box">
+            <input type="text" id="vulnSearchInput" placeholder="Search findings by title, URL, evidence, or fix…" />
+          </div>
+          <div class="filter-pills" id="severityFilterPills">
+            <button type="button" class="pill active" data-sev="All">All (0)</button>
+            <button type="button" class="pill" data-sev="Critical">Critical (0)</button>
+            <button type="button" class="pill" data-sev="High">High (0)</button>
+            <button type="button" class="pill" data-sev="Medium">Medium (0)</button>
+            <button type="button" class="pill" data-sev="Low">Low (0)</button>
+            <button type="button" class="pill" data-sev="Informational">Info (0)</button>
+          </div>
+          <div class="filter-selects">
+            <select id="confidenceFilter" aria-label="Filter by confidence">
+              <option value="All">All confidence</option>
+              <option value="Confirmed">Confirmed only</option>
+              <option value="Potential">Potential only</option>
+            </select>
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="All">All categories</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="vulnListContainer" class="vuln-cards-list"></div>
+      </section>
+
+      <!-- ════════ 4B. SCAN HISTORY & COMPARISON ════════ -->
+      <section class="page" id="page-reports">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Scan history &amp; downloadable reports</h3>
+              <p class="muted">Real scan assessments stored in SQLite, plus clearly-labeled demo reports</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="refreshReportsBtn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Target website</th>
+                  <th>Scan time (IST)</th>
+                  <th>Score</th>
+                  <th>Risk distribution (C / H / M / L)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reportsHistoryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="reports-bottom-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Compare two scans</h3>
+                <p class="muted">Track resolved, persistent, and newly detected findings</p>
+              </div>
+            </div>
+            <div class="compare-controls">
+              <select id="compareBaseSelect" aria-label="Baseline scan"><option value="">Baseline scan…</option></select>
+              <span class="compare-arrow">→</span>
+              <select id="compareTargetSelect" aria-label="Newer scan"><option value="">Newer scan…</option></select>
+              <button type="button" class="btn btn-primary" id="runCompareBtn">Compare</button>
+            </div>
+            <div id="compareResultBox" class="compare-result hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Accountability audit log</h3>
+                <p class="muted">Recent validation and scan events</p>
+              </div>
+            </div>
+            <div class="audit-log-list" id="auditLogList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ 5. SETTINGS ════════ -->
+      <section class="page" id="page-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>User profile</h3>
+                <p class="muted">Personalizes your Dashboard greeting (saved locally in your browser)</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="settingsNameInput">Display name</label>
+              <input type="text" id="settingsNameInput" placeholder="e.g. Aarav" maxlength="40" />
+              <p class="field-hint">Never transmitted externally.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="saveProfileBtn">Save Profile</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Appearance</h3>
+                <p class="muted">Vulnexis uses a clean, high-contrast light workspace</p>
+              </div>
+            </div>
+            <div class="theme-choice-row" style="grid-template-columns: 1fr;">
+              <div class="theme-choice active">
+                <span class="theme-swatch swatch-light"></span>
+                <div><b>Light mode</b><span>Clean high-contrast daylight workspace</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Scan preferences</h3>
+                <p class="muted">Choose which modules start checked when opening the Scanner</p>
+              </div>
+            </div>
+            <div class="modules-grid">
+              <label class="module-check"><input type="checkbox" class="default-module" value="ssl" checked /><span>SSL / TLS</span></label>
+              <label class="module-check"><input type="checkbox" class="default-module" value="headers" checked /><span>Security headers</span></label>
+              <label class="module-check"><input type="checkbox" class="default-module" value="http" checked /><span>HTTP &amp; cookies</span></label>
+              <label class="module-check"><input type="checkbox" class="default-module" value="sqli" checked /><span>SQLi (safe)</span></label>
+              <label class="module-check"><input type="checkbox" class="default-module" value="xss" checked /><span>XSS (safe)</span></label>
+              <label class="module-check"><input type="checkbox" class="default-module" value="exposure" checked /><span>Exposed files</span></label>
+            </div>
+            <p class="field-hint">Safety limits (35 requests per scan, 8s timeout) are enforced by the Flask backend.</p>
+            <button type="button" class="btn btn-primary" id="saveScanPrefsBtn" style="margin-top:14px">Save Scan Defaults</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Notification settings</h3>
+                <p class="muted">Control in-app status toast messages</p>
+              </div>
+            </div>
+            <div class="toggle-row-list">
+              <label class="toggle-row">
+                <div><b>Scan completion alerts</b><span>Show a confirmation toast when a scan finishes</span></div>
+                <input type="checkbox" id="notifScanDone" checked />
+              </label>
+              <label class="toggle-row">
+                <div><b>Errors only</b><span>Hide info toasts and only alert on validation or scan errors</span></div>
+                <input type="checkbox" id="notifErrorsOnly" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ DOCUMENTATION ════════ -->
+      <section class="page" id="page-docs">
+        <div class="card">
+          <div class="card-header"><div><h3>Running Vulnexis on Windows 11</h3><p class="muted">Quick setup and usage steps</p></div></div>
+          <ol class="docs-steps">
+            <li>Open PowerShell in your project folder: <code>cd C:\Users\Admin\OneDrive\Desktop\project</code></li>
+            <li>Install dependencies once: <code>py -m pip install -r requirements.txt</code></li>
+            <li>Start the Flask engine: <code>py app.py</code> (keep this terminal open while scanning)</li>
+            <li>Open <code>http://127.0.0.1:5000</code> in your browser and press <code>Ctrl+F5</code> after updates</li>
+            <li>To test safely right away, pick <strong>Built-in Practice Lab</strong> on the Scanner page</li>
+          </ol>
+          <div class="callout callout-warn">
+            <strong>Windows tip:</strong> If <code>python</code> opens the Microsoft Store, always use <code>py</code> instead.
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="card">
+            <div class="card-header"><div><h3>How false positives are prevented</h3><p class="muted">Built-in accuracy checks</p></div></div>
+            <ul class="clean-list">
+              <li><strong>Browser-accurate User-Agent</strong> — prevents sites like Google from serving stripped legacy bot pages without HSTS or HTTPS redirects.</li>
+              <li><strong>Multi-hop redirect tracking</strong> — follows full HTTP → www → HTTPS chains cleanly.</li>
+              <li><strong>HTML meta &amp; Report-Only awareness</strong> — recognizes <code>&lt;meta name="referrer"&gt;</code> and <code>Content-Security-Policy-Report-Only</code>.</li>
+              <li><strong>Cookie deletion &amp; session filtering</strong> — ignores expired cookie deletions and non-session telemetry cookies.</li>
+              <li><strong>Soft-404 catch-all filtering</strong> — probes a random path first so catch-all servers don't falsely report <code>.env</code> exposures.</li>
+              <li><strong>Baseline SQLi &amp; canary XSS</strong> — never invents blind findings when the backend is offline.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><h3>Understanding your report</h3><p class="muted">Plain-English guide to every label</p></div></div>
+            <ul class="clean-list">
+              <li><strong>Confirmed</strong> — directly observed header, TLS, or HTTP configuration fact.</li>
+              <li><strong>Potential</strong> — safe probe saw an indicator (SQL error or unencoded reflection) that a developer should verify.</li>
+              <li><strong>Security Score (0–100)</strong> — reflects risk severity; Critical and High flaws weigh most heavily.</li>
+              <li><strong>PDF Reports</strong> — named automatically with your scanned site (e.g. <code>VULNEXIS_google_report_scan_34.pdf</code>) and include simple step-by-step fixes.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ ABOUT & SAFETY ════════ -->
+      <section class="page" id="page-about">
+        <div class="about-grid">
+          <div class="card">
+            <div class="card-header"><div><h3>About Vulnexis</h3><p class="muted">College cybersecurity project &amp; objectives</p></div></div>
+            <p>
+              <strong>Vulnexis — Automated Web Vulnerability Scanner</strong> is built with Python, Flask, SQLite, ReportLab, HTML5, CSS3, and JavaScript. It helps developers, students, and small teams evaluate basic website security quickly and understand how to fix issues.
+            </p>
+            <ul class="clean-list">
+              <li>Runs six non-destructive security modules across authorized endpoints.</li>
+              <li>Separates Confirmed configuration facts from Potential injection indicators.</li>
+              <li>Provides plain-English remediation guides and downloadable PDF/JSON reports.</li>
+              <li>Stores persistent scan history and comparison diffs in SQLite.</li>
+            </ul>
+          </div>
+          <div class="card disclaimer-card">
+            <div class="card-header"><div><h3>Safety guardrails</h3><p class="muted">Enforced by the Python backend</p></div></div>
+            <ul class="clean-list check-list">
+              <li>Explicit authorization confirmation required before every scan</li>
+              <li>SSRF protection blocking localhost, private IPs, and cloud metadata (169.254.169.254)</li>
+              <li>Hard caps: 35 requests per scan, 8-second timeouts, max 2 concurrent scans</li>
+              <li>Non-destructive probes only — never downloads sensitive file contents or secrets</li>
+              <li>Full scan accountability audit log stored in SQLite</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ PROFILE ════════ -->
+      <section class="page" id="page-profile">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Your profile</h3>
+                <p class="muted">Display name saved locally in your browser</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="profileNameInput">Display name</label>
+              <input type="text" id="profileNameInput" placeholder="e.g. Aarav" maxlength="40" />
+              <p class="field-hint">Never transmitted externally.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="saveProfileBtn2">Save Profile</button>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Scan statistics</h3>
+                <p class="muted">Summary across all recorded assessments</p>
+              </div>
+            </div>
+            <div class="kpi-grid" id="profileStatsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════ TARGETS / ASSETS ════════ -->
+      <section class="page" id="page-targets">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Scanned targets</h3>
+              <p class="muted">All unique hosts from your scan history</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="scanner">New Scan</button>
+          </div>
+          <div id="targetsListContainer" class="targets-grid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Simple Report Modal -->
+  <div class="modal-backdrop hidden" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Vulnexis Security &amp; Solution Report</h3>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="printReportBtn">Print / Save as PDF</button>
+          <button type="button" class="btn btn-ghost" id="closeModalBtn">Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="reportModalBody"></div>
+    </div>
+  </div>
+
+  <script src="static/js/app.js?v=9.0"></script>
+</body>
+</html>
