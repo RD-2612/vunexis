@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+*.sqlite
+*.bak
+backup/
+.vscode/
+flask_out.txt
+flask_err.txt
+_*.txt
+_*.ps1
+_*.py
+restructure.ps1
+restructure.py
